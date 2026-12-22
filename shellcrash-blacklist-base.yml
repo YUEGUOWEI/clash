@@ -1,0 +1,27 @@
+# ShellCrash 黑名单配置的 Clash base（仅 DNS 覆写，其余与 subconverter 默认 base 一致）
+port: 7890
+socks-port: 7891
+allow-lan: true
+mode: Rule
+log-level: info
+external-controller: 127.0.0.1:9090
+
+# 加密 DNS（DoH）+ fake-ip
+dns:
+  enable: true
+  listen: :1053
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - '*.lan'
+    - '*.local'
+  # 仅用于解析 DoH 服务器域名本身（此处 DoH 为 IP 字面量，实际不会发出明文查询）
+  default-nameserver:
+    - 1.1.1.1
+    - 8.8.8.8
+  nameserver:
+    - https://1.1.1.1/dns-query
+    - https://8.8.8.8/dns-query
+  # 必须为 false：黑名单模式 FINAL 是 REJECT，DNS 查询若按规则走会被拒绝
+  respect-rules: false
