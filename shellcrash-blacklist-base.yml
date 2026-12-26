@@ -16,12 +16,19 @@ dns:
   fake-ip-filter:
     - '*.lan'
     - '*.local'
-  # 仅用于解析 DoH 服务器域名本身（此处 DoH 为 IP 字面量，实际不会发出明文查询）
+  # 仅用于解析 DoH 服务器域名本身（国内 DoH 为域名，靠这里的明文 IP 解析）
   default-nameserver:
-    - 1.1.1.1
-    - 8.8.8.8
+    - 223.5.5.5
+    - 119.29.29.29
+  # 主解析走国内加密 DNS（阿里 + 腾讯），直连域名拿国内 CDN 节点
   nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  # 解析结果不是国内 IP 时，改用国外加密 DNS（防污染、拿境外节点）
+  fallback:
     - https://1.1.1.1/dns-query
     - https://8.8.8.8/dns-query
-  # 必须为 false：黑名单模式 FINAL 是 REJECT，DNS 查询若按规则走会被拒绝
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
   respect-rules: false
