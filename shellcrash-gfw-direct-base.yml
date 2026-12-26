@@ -1,0 +1,34 @@
+# ShellCrash 黑名单配置的 Clash base（仅 DNS 覆写，其余与 subconverter 默认 base 一致）
+port: 7890
+socks-port: 7891
+allow-lan: true
+mode: Rule
+log-level: info
+external-controller: 127.0.0.1:9090
+
+# 加密 DNS（DoH）+ fake-ip
+dns:
+  enable: true
+  listen: :1053
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - '*.lan'
+    - '*.local'
+  # 仅用于解析 DoH 服务器域名本身（国内 DoH 为域名，靠这里的明文 IP 解析）
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  # 主解析走国内加密 DNS（阿里 + 腾讯），直连域名拿国内 CDN 节点
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  # 解析结果不是国内 IP 时，改用国外加密 DNS（防污染、拿境外节点）
+  fallback:
+    - https://1.1.1.1/dns-query
+    - https://8.8.8.8/dns-query
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+  respect-rules: true
